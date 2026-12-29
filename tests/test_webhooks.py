@@ -285,19 +285,6 @@ def test_near_miss_contact_event_names_change_no_consent(env: Env, event: str) -
     assert env.contact(PHONE_B).opted_out is False
 
 
-@pytest.mark.parametrize(("flag", "expected"), [(True, True), (False, False), ("yes", None)])
-def test_contact_updated_follows_a_boolean_opt_out_flag(env: Env, flag: object, expected: bool | None) -> None:
-    env.open_thread(PHONE_B)
-    event = sent_contact_event("contact.updated", PHONE_B, "")
-    payload = event["payload"]
-    assert isinstance(payload, dict)
-    payload["opt_out"] = flag
-    response = post_event(client_for(env), env, event)
-    result = "ignored" if expected is None else "opted_out" if expected else "opted_in"
-    assert json_body(response)["result"] == result
-    assert env.contact(PHONE_B).opted_out is bool(expected)
-
-
 def test_a_boolean_opt_out_flag_wins_over_the_event_name_and_warns(env: Env, caplog: pytest.LogCaptureFixture) -> None:
     env.open_thread(PHONE_B)
     event = sent_contact_event("contact.opt_out", PHONE_B, "STOP")

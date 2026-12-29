@@ -159,9 +159,9 @@ def _status(state: AppState, document: dict[str, Any], event: str, payload: dict
 def opt_change(event: str, payload: dict[str, Any]) -> bool | None:
     """Opt-out state for an exact contact event, honouring a boolean payload flag."""
     expected = {"contact.opt_out": True, "contact.opt_in": False}.get(event)
-    if expected is None and event != "contact.updated":
+    if expected is None:
         return None
-    if isinstance(flag := payload.get("opt_out"), bool) and expected is not None and flag != expected:
+    if isinstance(flag := payload.get("opt_out"), bool) and flag != expected:
         log.warning("payload.opt_out disagrees with event %s", event)
     return flag if isinstance(flag, bool) else expected
 
